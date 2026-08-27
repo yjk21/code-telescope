@@ -33,7 +33,7 @@ body {
   display: flex;
   align-items: flex-end;
   justify-content: stretch;
-  background-color: var(--bg);
+  background-color: var(--window-background);
   overflow: hidden;
 }
 
@@ -46,8 +46,8 @@ body {
   display: flex;
   flex-direction: column;
   margin: 0 auto;
-  border: 1px solid var(--border-color);
-  border-radius: 2px;
+  border: var(--border-size) solid var(--focus-border);
+  border-radius: var(--border-radius);
   position: relative;
 }
 
@@ -63,15 +63,20 @@ body {
   gap: 10px;
 }
 
-#input-container::before {
-  content: "$";
+#prompt-prefix {
   color: var(--input-fg);
   font-family: var(--font-family);
-  position: static;
+  font-size: var(--prompt-font-size);
+  flex: 0 1 auto;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 #search {
   flex-grow: 1;
+  min-width: 0;
   padding: 6px 8px;
   background: transparent;
   color: var(--input-fg);

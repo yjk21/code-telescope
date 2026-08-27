@@ -11,26 +11,34 @@ export function getCmdId(...parts: string[]) {
   return `${Globals.EXTENSION_NAME}.${parts.join(".")}`;
 }
 
-export function registerAndSubscribeCmd(cmdId: string, cb: () => void, ctx: vscode.ExtensionContext) {
+export function registerAndSubscribeCmd<TArgs extends unknown[]>(
+  cmdId: string,
+  cb: (...args: TArgs) => void | Promise<void>,
+  ctx: vscode.ExtensionContext,
+) {
   const cmdDisposable = vscode.commands.registerCommand(cmdId, cb);
   ctx.subscriptions.push(cmdDisposable);
 }
 
-export function registerFuzzyCmd(commandSuffix: string, cb: () => void, ctx: vscode.ExtensionContext) {
+export function registerFuzzyCmd<TArgs extends unknown[]>(
+  commandSuffix: string,
+  cb: (...args: TArgs) => void | Promise<void>,
+  ctx: vscode.ExtensionContext,
+) {
   registerAndSubscribeCmd(getCmdId("fuzzy", commandSuffix), cb, ctx);
 }
 
-export function registerFuzzyFinder(
+export function registerFuzzyFinder<TArgs extends unknown[]>(
   commandSuffix: string,
-  cb: () => void | Promise<void>,
+  cb: (...args: TArgs) => void | Promise<void>,
   ctx: vscode.ExtensionContext,
 ) {
   const telemetryService = TelemetryService.instance;
   registerFuzzyCmd(
     commandSuffix,
-    async () => {
+    async (...args: TArgs) => {
       telemetryService.trackFinderInvoked(`finder-${commandSuffix}`);
-      await cb();
+      await cb(...args);
     },
     ctx,
   );

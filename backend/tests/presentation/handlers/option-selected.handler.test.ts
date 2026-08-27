@@ -20,7 +20,7 @@ vi.mock("@backend/core/presentation/fuzzy-panel.controller", () => ({
         onSelect: vi.fn().mockResolvedValue(undefined),
         onPanelClose: vi.fn(),
       },
-      dispose: vi.fn(),
+      dismiss: vi.fn(),
     },
   },
 }));
@@ -42,13 +42,16 @@ describe("OptionSelectedHandler", () => {
     vi.clearAllMocks();
   });
 
-  it("request selected option data and dispose the webview", async () => {
+  it("dismisses the finder before opening the selected option", async () => {
     const data = { anyKey: "anyValue" };
 
     await handler.handle({ type: "optionSelected", option: data, syncData });
 
     expect(FuzzyFinderPanelController.instance!.provider.onSelect).toHaveBeenCalledExactlyOnceWith(data);
-    expect(FuzzyFinderPanelController.instance?.dispose).toHaveBeenCalled();
+    expect(FuzzyFinderPanelController.instance?.dismiss).toHaveBeenCalled();
+    expect(FuzzyFinderPanelController.instance?.dismiss).toHaveBeenCalledBefore(
+      FuzzyFinderPanelController.instance!.provider.onSelect,
+    );
     expect(FinderResumeStore.instance.update).toHaveBeenCalledWith(expectedSnapshot);
   });
 

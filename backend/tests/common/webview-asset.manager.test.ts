@@ -3,7 +3,7 @@ import * as vscode from "vscode";
 import { IFuzzyFinderProvider } from "../../../shared/abstractions/fuzzy-finder.provider";
 import { ExtensionConfigManager } from "../../core/common/config-manager";
 import { CustomProviderStorage } from "../../core/common/custom/custom-provider.storage";
-import { WebviewAssetManager } from "../../core/common/webview-asset.manager";
+import { abbreviateCwd, WebviewAssetManager } from "../../core/common/webview-asset.manager";
 
 vi.mock("../../globals", () => ({
   Globals: {
@@ -28,12 +28,15 @@ vi.mock("../../core/common/config-manager", () => ({
       leftSideWidthPct: 50,
       rightSideWidthPct: 50,
       panelContainerPct: 90,
+      panelContainerHeightPct: 90,
       promptFontSize: 14,
       resultsFontSize: 13,
       previewFontSize: 12,
       borderSizeInPx: 1,
       borderRadiusInPx: 4,
       mode: "classic",
+      presentation: "newWindow",
+      promptPrefix: "cwd",
     },
   },
 }));
@@ -88,8 +91,26 @@ describe("WebviewAssetManager", () => {
 
     expect(result).toContain("<style nonce=");
     expect(result).toContain("--left-pane-width: 50%");
+    expect(result).toContain("--panel-container-height: 90%");
+    expect(result).toContain(
+      "--window-background: color-mix(in srgb, var(--vscode-editor-background) 92%, var(--vscode-editor-foreground) 8%)",
+    );
     expect(result).toContain("--prompt-font-size: 14px");
     expect(result).toContain("--border-radius: 4px");
+  });
+
+  it("should abbreviate cwd paths like the fzf.vim prompt", () => {
+    expect(abbreviateCwd("/Users/me/repos/dotfiles/nvim", "/Users/me")).toBe("~/r/d/nvim/");
+    expect(abbreviateCwd("/Users/me/.config/nvim/lua", "/Users/me")).toBe("~/.c/n/lua/");
+  });
+
+  it("should inject the abbreviated workspace path as the prompt prefix", async () => {
+    const rawHtml = "<span>{{__PROMPT_PREFIX__}}</span>";
+    vi.mocked(vscode.workspace.fs.readFile).mockResolvedValue(Buffer.from(rawHtml) as any);
+
+    const result = await WebviewAssetManager.getProcessedHtml(mockWebview, mockProvider);
+
+    expect(result).toContain("<span>/workspace/</span>");
   });
 
   it("should allow provider to override layout filenames via customPlaceholders", async () => {

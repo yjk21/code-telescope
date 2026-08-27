@@ -170,10 +170,13 @@ Preview highlighting is powered by Shiki/TextMate grammars. In some languages/th
 | Setting | Default | Description |
 |---|---|---|
 | `codeTelescope.layout.mode` | `classic` | `classic` or `ivy` |
+| `codeTelescope.layout.presentation` | `editor` | Open in the active editor or a reusable auxiliary window |
 | `codeTelescope.layout.ivyHeightPct` | `75` | Height % for ivy layout |
 | `codeTelescope.layout.leftSideWidthPct` | `50` | Left panel width % |
 | `codeTelescope.layout.rightSideWidthPct` | `50` | Right panel width % |
 | `codeTelescope.layout.panelContainerPct` | `90` | Container width % |
+| `codeTelescope.layout.panelContainerHeightPct` | `90` | Container height % for classic layout |
+| `codeTelescope.layout.promptPrefix` | `dollar` | `$` or an abbreviated cwd path |
 | `codeTelescope.layout.promptFontSize` | `16` | Input font size (px) |
 | `codeTelescope.layout.resultsFontSize` | `16` | Results font size (px) |
 | `codeTelescope.layout.previewFontSize` | `18` | Preview font size (px) |

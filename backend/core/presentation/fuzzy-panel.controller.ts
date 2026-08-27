@@ -10,6 +10,7 @@ import { FinderResumeStore } from "../common/finder-resume.store";
 import { PreContextManager } from "../common/pre-context";
 import { FuzzyFinderAdapterRegistry } from "../registry/fuzzy-provider.registry";
 import { WebviewMessageHandlerRegistry } from "../registry/webview-handler.registry";
+import { getPanelPresentationMode, type PanelPresentationMode, PanelPresenter } from "./panel-presenter";
 import { WebviewController } from "./webview.controller";
 
 export type ProviderStartOptions = {
@@ -26,8 +27,12 @@ export class FuzzyFinderPanelController {
 
   private static panelRevealPosition = vscode.ViewColumn.Active;
   private _provider!: IFuzzyFinderProvider;
+  private readonly presenter = new PanelPresenter();
 
-  private constructor(_wvPanel: vscode.WebviewPanel) {
+  private constructor(
+    _wvPanel: vscode.WebviewPanel,
+    public readonly presentationMode: PanelPresentationMode,
+  ) {
     console.log("[FuzzyPanel] Creating a new panel instance");
     this.wvPanel = _wvPanel;
 
@@ -72,28 +77,42 @@ export class FuzzyFinderPanelController {
    * Shows an existing panel or creates and displays a new one.
    * @returns The active FuzzyPanelController instance.
    */
-  private static createOrShow() {
-    if (FuzzyFinderPanelController._instance) {
+  private static async createOrShow(): Promise<{ instance: FuzzyFinderPanelController; created: boolean }> {
+    const presentationMode = getPanelPresentationMode();
+    const existing = FuzzyFinderPanelController._instance;
+
+    if (existing?.presentationMode === presentationMode) {
       console.log("[FuzzyPanel] Reusing existing panel");
-      FuzzyFinderPanelController._instance.wvPanel.reveal(this.panelRevealPosition, false);
-      return FuzzyFinderPanelController._instance;
+      return { instance: existing, created: false };
+    }
+
+    if (existing) {
+      await existing.dispose();
     }
 
     const panel = this.createPanel();
-    FuzzyFinderPanelController._instance = new FuzzyFinderPanelController(panel);
+    FuzzyFinderPanelController._instance = new FuzzyFinderPanelController(panel, presentationMode);
     const basePath = path.join(Globals.EXTENSION_URI.fsPath, "images");
     const logoPath = path.normalize(`${basePath}/logo-transparent.webp`);
     this._instance!.wvPanel.iconPath = vscode.Uri.file(logoPath);
     FuzzyFinderPanelController._instance.listenWebview();
-    return FuzzyFinderPanelController._instance;
+
+    if (presentationMode === "newWindow") {
+      // Move before assigning provider HTML because VS Code reloads webviews
+      // when moving them between the main and auxiliary editor windows.
+      await FuzzyFinderPanelController._instance.presenter.moveActivePanelToNewWindow();
+    }
+
+    return { instance: FuzzyFinderPanelController._instance, created: true };
   }
 
   public static async setupProvider(providerType: FuzzyProviderType, startOptions: ProviderStartOptions = {}) {
     PreContextManager.instance.captureFromActiveEditor();
-    const instance = this.createOrShow();
+    const { instance, created } = await this.createOrShow();
 
     this.instance!.wvPanel.title = `Code Telescope - ${getProviderTabTitle(providerType)}`;
     await instance.startProvider(providerType, startOptions);
+    await instance.show(created);
   }
 
   public static async resumeLastSession(): Promise<void> {
@@ -123,6 +142,30 @@ export class FuzzyFinderPanelController {
       this._provider,
       startOptions,
     );
+  }
+
+  private async show(created: boolean): Promise<void> {
+    if (this.presentationMode === "newWindow") {
+      if (!created && !this.wvPanel.active) {
+        await this.presenter.focusNewWindow();
+      }
+      return;
+    }
+
+    this.presenter.revealInCurrentEditor(this.wvPanel);
+  }
+
+  /**
+   * Ends the current search. Auxiliary panels stay alive for fast reuse, while
+   * editor-group panels retain the original close-and-dispose behaviour.
+   */
+  public async dismiss(): Promise<void> {
+    if (this.presentationMode === "newWindow") {
+      await this.presenter.focusMainWindow();
+      return;
+    }
+
+    await this.dispose();
   }
 
   /**

@@ -38,6 +38,7 @@ vi.mock("vscode", () => ({
     InCenter: 0,
   },
   window: {
+    createWebviewPanel: vi.fn(),
     showTextDocument: vi.fn().mockResolvedValue({
       revealRange: vi.fn(),
     }),
@@ -64,6 +65,7 @@ vi.mock("vscode", () => ({
       return [{ uri: { fsPath: "/workspace", toString: () => "/workspace" } }];
     },
     asRelativePath: vi.fn((path: any) => path.fsPath || path.path || String(path)),
+    getWorkspaceFolder: vi.fn(),
     findFiles: vi.fn(),
     fs: {
       stat: vi.fn(),
@@ -81,6 +83,7 @@ vi.mock("vscode", () => ({
   },
   commands: {
     executeCommand: vi.fn(),
+    registerCommand: vi.fn(() => ({ dispose: vi.fn() })),
   },
   ExtensionContext: class {},
   ExtensionMode: {

@@ -21,10 +21,13 @@ export interface WsTextFinderConfig {
 export type LayoutMode = "classic" | "ivy";
 export interface LayoutSetupConfig {
   mode: LayoutMode;
+  presentation: "editor" | "newWindow";
   rightSideWidthPct: number;
   leftSideWidthPct: number;
   panelContainerPct: number;
+  panelContainerHeightPct: number;
   ivyHeightPct: number;
+  promptPrefix: "dollar" | "cwd";
   promptFontSize: number;
   resultsFontSize: number;
   previewFontSize: number;

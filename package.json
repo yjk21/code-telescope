@@ -569,59 +569,95 @@
                     "description": "Layout mode",
                     "order": 20
                 },
+                "codeTelescope.layout.presentation": {
+                    "type": "string",
+                    "enum": [
+                        "editor",
+                        "newWindow"
+                    ],
+                    "enumDescriptions": [
+                        "Open Code Telescope in the active editor group (current behaviour).",
+                        "Keep Code Telescope in a reusable auxiliary editor window. Escape returns focus to the main window."
+                    ],
+                    "default": "editor",
+                    "description": "Where the Code Telescope panel is presented.",
+                    "order": 21
+                },
                 "codeTelescope.layout.ivyHeightPct": {
                     "type": "number",
                     "default": 75,
                     "description": "Height in percentage of the ivy layout container",
-                    "order": 21
+                    "order": 22
                 },
                 "codeTelescope.layout.rightSideWidthPct": {
                     "type": "number",
                     "default": 50,
                     "description": "Width in percentage of the right side of the panel",
-                    "order": 22
+                    "order": 23
                 },
                 "codeTelescope.layout.leftSideWidthPct": {
                     "type": "number",
                     "default": 50,
                     "description": "Width in percentage of the left side of the panel",
-                    "order": 23
+                    "order": 24
                 },
                 "codeTelescope.layout.panelContainerPct": {
                     "type": "number",
                     "default": 90,
                     "description": "Width in percentage of the panel container",
-                    "order": 24
+                    "order": 25
+                },
+                "codeTelescope.layout.panelContainerHeightPct": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 90,
+                    "description": "Height in percentage of the classic layout container",
+                    "order": 26
+                },
+                "codeTelescope.layout.promptPrefix": {
+                    "type": "string",
+                    "enum": [
+                        "dollar",
+                        "cwd"
+                    ],
+                    "enumDescriptions": [
+                        "Show a shell-style $ prompt.",
+                        "Show the current workspace path, abbreviated like Vim's pathshorten()."
+                    ],
+                    "default": "dollar",
+                    "description": "Text shown before the Code Telescope search input.",
+                    "order": 27
                 },
                 "codeTelescope.layout.promptFontSize": {
                     "type": "number",
                     "default": 16,
                     "description": "Font size (px) of the input prompt",
-                    "order": 25
+                    "order": 28
                 },
                 "codeTelescope.layout.resultsFontSize": {
                     "type": "number",
                     "default": 16,
                     "description": "Font size (px) of the results list items",
-                    "order": 26
+                    "order": 29
                 },
                 "codeTelescope.layout.previewFontSize": {
                     "type": "number",
                     "default": 18,
                     "description": "Font size (px) of the preview panel",
-                    "order": 27
+                    "order": 30
                 },
                 "codeTelescope.layout.borderSizeInPx": {
                     "type": "number",
                     "default": 1,
                     "description": "Border size (px)",
-                    "order": 28
+                    "order": 31
                 },
                 "codeTelescope.layout.borderRadiusInPx": {
                     "type": "number",
                     "default": 5,
                     "description": "Border radius (px)",
-                    "order": 29
+                    "order": 32
                 }
             }
         }

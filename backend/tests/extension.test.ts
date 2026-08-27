@@ -14,6 +14,13 @@ const telemetryMock = vi.hoisted(() => ({
   dispose: vi.fn().mockResolvedValue(undefined),
 }));
 
+const panelControllerMock = vi.hoisted(() => ({
+  setupProvider: vi.fn(),
+  instance: {
+    dispose: vi.fn().mockResolvedValue(undefined),
+  },
+}));
+
 vi.mock("../telemetry", () => ({
   TelemetryService: {
     instance: telemetryMock,
@@ -46,9 +53,7 @@ vi.mock("../utils/configuration", () => ({
 }));
 
 vi.mock("../core/presentation/fuzzy-panel.controller", () => ({
-  FuzzyFinderPanelController: {
-    setupProvider: vi.fn(),
-  },
+  FuzzyFinderPanelController: panelControllerMock,
 }));
 
 vi.mock("../core/common/custom/custom-provider.storage", () => ({
@@ -142,6 +147,8 @@ describe("Extension entrypoint", () => {
 
     await deactivate();
 
+    expect(panelControllerMock.instance.dispose).toHaveBeenCalledOnce();
+
     expect(loaderInstance.dispose).toHaveBeenCalledOnce();
 
     expect(telemetryMock.dispose).toHaveBeenCalledOnce();
@@ -149,5 +156,17 @@ describe("Extension entrypoint", () => {
     expect(consoleSpy).toHaveBeenCalledWith("code-telescope deactivated");
 
     consoleSpy.mockRestore();
+  });
+
+  it("should pass an initial query from an editor mapping to supported finders", async () => {
+    const context = { extensionUri: "uri" } as any;
+    await activate(context);
+
+    const wsTextRegistration = vi.mocked(registerFuzzyFinder).mock.calls.find(([command]) => command === "wsText");
+    const options = { initialQuery: "selected text" };
+
+    await wsTextRegistration![1](options);
+
+    expect(panelControllerMock.setupProvider).toHaveBeenCalledWith("workspace.text", options);
   });
 });

@@ -9,13 +9,16 @@ export class OptionSelectedHandler implements IWebviewMessageHandler<"optionSele
   readonly type = "optionSelected";
 
   async handle(msg: Extract<FromWebviewKindMessage, { type: "optionSelected" }>) {
-    const provider = FuzzyFinderPanelController.instance!.provider;
+    const controller = FuzzyFinderPanelController.instance!;
+    const provider = controller.provider;
     FinderResumeStore.instance.update({
       providerType: provider.fuzzyAdapterType,
       ...msg.syncData,
     });
 
-    FuzzyFinderPanelController.instance!.dispose();
+    // In auxiliary mode this focuses the main window before the provider opens
+    // its result, ensuring files do not replace the persistent finder panel.
+    await controller.dismiss();
     await provider.onSelect(msg.option);
 
     // It is important to perform this action after the selection logic completes,

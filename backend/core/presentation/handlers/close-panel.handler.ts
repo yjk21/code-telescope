@@ -13,14 +13,18 @@ export class ClosePanelHandler implements IWebviewMessageHandler<"closePanel"> {
   readonly type = "closePanel";
 
   async handle(msg: Extract<FromWebviewKindMessage, { type: "closePanel" }>, wv: vscode.Webview) {
-    PreContextManager.instance.focusOnCapture();
-    const provider = FuzzyFinderPanelController.instance!.provider;
+    const controller = FuzzyFinderPanelController.instance!;
+    const provider = controller.provider;
     FinderResumeStore.instance.update({
       providerType: provider.fuzzyAdapterType,
       ...msg.data.syncData,
     });
 
-    FuzzyFinderPanelController.instance!.dispose();
+    if (controller.presentationMode === "editor") {
+      await PreContextManager.instance.focusOnCapture();
+    }
+
+    await controller.dismiss();
     await execCmd(Globals.cmds.focusActiveFile);
     await provider.onPanelClose?.();
   }

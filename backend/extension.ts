@@ -6,7 +6,7 @@ import { PreContextManager } from "./core/common/pre-context";
 import "./core/decorators/loader";
 import { HarpoonProvider } from "./core/finders/harpoon.finder";
 import { Logger } from "./core/log";
-import { FuzzyFinderPanelController } from "./core/presentation/fuzzy-panel.controller";
+import { FuzzyFinderPanelController, type ProviderStartOptions } from "./core/presentation/fuzzy-panel.controller";
 import { Globals } from "./globals";
 import { registerHarpoonCmds } from "./harpoon/commands";
 import { HarpoonOrchestrator } from "./harpoon/orchestrator";
@@ -55,9 +55,21 @@ export async function activate(ctx: vscode.ExtensionContext) {
   registerFuzzyFinder("diff", () => FuzzyFinderPanelController.setupProvider("git.diffs"), ctx);
   registerFuzzyFinder("commit", () => FuzzyFinderPanelController.setupProvider("git.commits"), ctx);
   registerFuzzyFinder("stash", () => FuzzyFinderPanelController.setupProvider("git.stashes"), ctx);
-  registerFuzzyFinder("wsText", () => FuzzyFinderPanelController.setupProvider("workspace.text"), ctx);
-  registerFuzzyFinder("fileText", () => FuzzyFinderPanelController.setupProvider("currentFile.text"), ctx);
-  registerFuzzyFinder("wsSymbols", () => FuzzyFinderPanelController.setupProvider("workspace.symbols"), ctx);
+  registerFuzzyFinder(
+    "wsText",
+    (options?: ProviderStartOptions) => FuzzyFinderPanelController.setupProvider("workspace.text", options),
+    ctx,
+  );
+  registerFuzzyFinder(
+    "fileText",
+    (options?: ProviderStartOptions) => FuzzyFinderPanelController.setupProvider("currentFile.text", options),
+    ctx,
+  );
+  registerFuzzyFinder(
+    "wsSymbols",
+    (options?: ProviderStartOptions) => FuzzyFinderPanelController.setupProvider("workspace.symbols", options),
+    ctx,
+  );
   registerFuzzyFinder("recentFiles", () => FuzzyFinderPanelController.setupProvider("workspace.recentFiles"), ctx);
   registerFuzzyFinder("colorschemes", () => FuzzyFinderPanelController.setupProvider("workspace.colorschemes"), ctx);
   registerFuzzyFinder("diagnostics", () => FuzzyFinderPanelController.setupProvider("workspace.diagnostics"), ctx);
@@ -99,6 +111,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
 }
 
 export async function deactivate() {
+  await FuzzyFinderPanelController.instance?.dispose();
   customProviderLoader.dispose();
   await TelemetryService.instance.dispose();
   console.log("code-telescope deactivated");

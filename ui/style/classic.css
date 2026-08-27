@@ -33,17 +33,17 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--vscode-editor-background);
+  background-color: var(--window-background);
   overflow: hidden;
 }
 
 #container {
   width: var(--panel-container-width);
   max-width: 98vw;
-  height: 90%;
+  height: var(--panel-container-height);
   background: transparent;
-  border: none;
-  border-radius: 4px;
+  border: var(--border-size) solid var(--focus-border);
+  border-radius: var(--border-radius);
   display: flex;
   flex-direction: column;
   box-shadow: none;
@@ -88,16 +88,19 @@ body {
   background: transparent;
   border: var(--border-size) solid var(--border-color);
   border-radius: 5px;
+  display: flex;
+  align-items: center;
 }
 
-#input-container::before {
-  content: "$";
-  position: absolute;
-  left: 10px;
-  bottom: 8px;
+#prompt-prefix {
   color: var(--input-fg);
-  font-size: 14px;
+  font-size: var(--prompt-font-size);
   font-family: var(--font-family);
+  flex: 0 1 auto;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   pointer-events: none;
 }
 
@@ -116,7 +119,9 @@ body {
 }
 
 #search {
-  width: 100%;
+  width: auto;
+  min-width: 0;
+  flex: 1;
   position: relative;
   padding: 10px 56px 10px 10px;
   background: transparent;

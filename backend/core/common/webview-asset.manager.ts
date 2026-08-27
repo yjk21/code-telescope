@@ -1,3 +1,4 @@
+import os from "node:os";
 import { randomUUID } from "crypto";
 import path from "path";
 import * as vscode from "vscode";
@@ -10,6 +11,30 @@ import { ExtensionConfigManager } from "../common/config-manager";
 import { ProviderStartOptions } from "../presentation/fuzzy-panel.controller";
 import { CustomProviderStorage } from "./custom/custom-provider.storage";
 import { PreContextManager } from "./pre-context";
+
+/** Mirrors Vim's pathshorten() style for an fzf-like cwd prompt. */
+export function abbreviateCwd(cwd: string, homeDirectory = os.homedir()): string {
+  const normalizedCwd = path.resolve(cwd);
+  const normalizedHome = path.resolve(homeDirectory);
+  const homeRelative = path.relative(normalizedHome, normalizedCwd);
+  const isInsideHome =
+    homeRelative === "" ||
+    (homeRelative !== ".." && !homeRelative.startsWith(`..${path.sep}`) && !path.isAbsolute(homeRelative));
+  const displayPath = isInsideHome ? (homeRelative ? `~${path.sep}${homeRelative}` : "~") : normalizedCwd;
+  const components = displayPath.split(path.sep);
+  const shortened = components.map((component, index) => {
+    const isLast = index === components.length - 1;
+    if (isLast || component === "" || component === "~" || /^[A-Za-z]:$/.test(component)) {
+      return component;
+    }
+
+    const characters = Array.from(component);
+    return component.startsWith(".") ? characters.slice(0, 2).join("") : characters[0];
+  });
+  const result = shortened.join(path.sep);
+
+  return result.endsWith(path.sep) ? result : `${result}${path.sep}`;
+}
 
 /**
  * Responsible for resolving and processing webview HTML assets.
@@ -133,6 +158,7 @@ export class WebviewAssetManager {
       "{{__OPTIONS_SIDE_TITLE__}}": this.escapeHtml(getProviderListTitle(provider.fuzzyAdapterType)),
       "{{__PREVIEW_SIDE_TITLE__}}": this.escapeHtml(getProviderPreviewTitle(provider.fuzzyAdapterType)),
       "{{__PROMPT_MSG__}}": this.escapeHtml(getProviderPromptMessage(provider.fuzzyAdapterType)),
+      "{{__PROMPT_PREFIX__}}": this.escapeHtml(this.getPromptPrefix(ctx?.document.uri)),
       "{{__PROVIDER__}}": JSON.stringify(provider.fuzzyAdapterType),
       "{{__INITIAL_QUERY__}}": JSON.stringify(initialQuery),
       "{{__INITIAL_SELECTED_VALUE__}}": JSON.stringify(initialSelectedValue),
@@ -158,6 +184,11 @@ export class WebviewAssetManager {
       "--ivy-layout-height-pct": `${panelCfg.ivyHeightPct}%`,
       "--right-pane-width": `${panelCfg.rightSideWidthPct}%`,
       "--panel-container-width": `${panelCfg.panelContainerPct}%`,
+      "--panel-container-height": `${panelCfg.panelContainerHeightPct}%`,
+      "--window-background":
+        panelCfg.presentation === "newWindow"
+          ? "color-mix(in srgb, var(--vscode-editor-background) 92%, var(--vscode-editor-foreground) 8%)"
+          : "var(--vscode-editor-background)",
       "--prompt-font-size": `${panelCfg.promptFontSize}px`,
       "--results-font-size": `${panelCfg.resultsFontSize}px`,
       "--preview-font-size": `${panelCfg.previewFontSize}px`,
@@ -171,6 +202,17 @@ export class WebviewAssetManager {
     const styleTag = `<style nonce="${nonce}">:root { ${cssBody} }</style>`;
 
     return html.replace("<cssvariables></cssvariables>", styleTag);
+  }
+
+  private static getPromptPrefix(contextUri?: vscode.Uri): string {
+    if (ExtensionConfigManager.layoutCfg.promptPrefix !== "cwd") {
+      return "$";
+    }
+
+    const contextualFolder = contextUri ? vscode.workspace.getWorkspaceFolder(contextUri) : undefined;
+    const cwd = contextualFolder?.uri.fsPath ?? vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+
+    return cwd ? abbreviateCwd(cwd) : "$";
   }
 
   private static escapeHtml(value: string): string {
