@@ -27,6 +27,7 @@ export class FuzzyFinderPanelController {
 
   private static panelRevealPosition = vscode.ViewColumn.Active;
   private _provider!: IFuzzyFinderProvider;
+  private providerLive = false;
   private readonly presenter = new PanelPresenter();
 
   private constructor(
@@ -38,6 +39,7 @@ export class FuzzyFinderPanelController {
 
     _wvPanel.onDidDispose(() => {
       console.log("[FuzzyPanel] Panel disposed");
+      this.providerLive = false;
       FuzzyFinderPanelController._instance = undefined;
     });
   }
@@ -48,6 +50,10 @@ export class FuzzyFinderPanelController {
 
   public get provider() {
     return this._provider;
+  }
+
+  public get hasLiveProvider() {
+    return this.providerLive;
   }
 
   private static createPanel() {
@@ -77,8 +83,9 @@ export class FuzzyFinderPanelController {
    * Shows an existing panel or creates and displays a new one.
    * @returns The active FuzzyPanelController instance.
    */
-  private static async createOrShow(): Promise<{ instance: FuzzyFinderPanelController; created: boolean }> {
-    const presentationMode = getPanelPresentationMode();
+  private static async createOrShow(
+    presentationMode = getPanelPresentationMode(),
+  ): Promise<{ instance: FuzzyFinderPanelController; created: boolean }> {
     const existing = FuzzyFinderPanelController._instance;
 
     if (existing?.presentationMode === presentationMode) {
@@ -106,9 +113,27 @@ export class FuzzyFinderPanelController {
     return { instance: FuzzyFinderPanelController._instance, created: true };
   }
 
+  /** Creates the persistent auxiliary anchor, or focuses it when it already exists. */
+  public static async ensureAuxiliaryWindow(): Promise<void> {
+    const { instance, created } = await this.createOrShow("newWindow");
+    if (!created && !instance.wvPanel.active) {
+      await instance.presenter.focusNewWindow();
+    }
+  }
+
+  public static async focusMainWindow(): Promise<void> {
+    await new PanelPresenter().focusMainWindow();
+  }
+
   public static async setupProvider(providerType: FuzzyProviderType, startOptions: ProviderStartOptions = {}) {
     PreContextManager.instance.captureFromActiveEditor();
     const { instance, created } = await this.createOrShow();
+
+    const hasExplicitStart = Object.keys(startOptions).length > 0;
+    if (instance.hasLiveProvider && instance.provider.fuzzyAdapterType === providerType && !hasExplicitStart) {
+      await instance.show(created);
+      return;
+    }
 
     this.instance!.wvPanel.title = `Code Telescope - ${getProviderTabTitle(providerType)}`;
     await instance.startProvider(providerType, startOptions);
@@ -136,7 +161,12 @@ export class FuzzyFinderPanelController {
       return;
     }
 
+    if (this.providerLive) {
+      await this._provider.onPanelClose?.();
+    }
+
     this.setFuzzyProvider(provider as IFuzzyFinderProvider);
+    this.providerLive = true;
     this.wvPanel.webview.html = await WebviewController.resolveProviderWebviewHtml(
       this.webview,
       this._provider,
@@ -148,6 +178,7 @@ export class FuzzyFinderPanelController {
     if (this.presentationMode === "newWindow") {
       if (!created && !this.wvPanel.active) {
         await this.presenter.focusNewWindow();
+        this.presenter.revealInCurrentEditor(this.wvPanel);
       }
       return;
     }
@@ -161,6 +192,7 @@ export class FuzzyFinderPanelController {
    */
   public async dismiss(): Promise<void> {
     if (this.presentationMode === "newWindow") {
+      this.providerLive = false;
       await this.presenter.focusMainWindow();
       return;
     }
@@ -179,6 +211,10 @@ export class FuzzyFinderPanelController {
 
   public get webview() {
     return this.wvPanel.webview;
+  }
+
+  public get webviewPanel() {
+    return this.wvPanel;
   }
 
   /**

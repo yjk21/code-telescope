@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, type Mocked, vi } from "vitest";
 import { CustomProviderLoader } from "../core/common/custom/custom-provider.loader";
 import { activate, deactivate } from "../extension";
 import { Globals } from "../globals";
-import { registerFuzzyFinder } from "../utils/commands";
+import { registerAndSubscribeCmd, registerFuzzyFinder } from "../utils/commands";
 
 vi.mock("../core/decorators/loader", () => ({
   loadDecorators: vi.fn().mockResolvedValue(undefined),
@@ -43,6 +43,7 @@ vi.mock("../core/common/custom/custom-provider.loader", () => {
 });
 
 vi.mock("../utils/commands", () => ({
+  registerAndSubscribeCmd: vi.fn(),
   registerFuzzyFinder: vi.fn(),
   registerFuzzyCmd: vi.fn(),
   registerHarpoonCmd: vi.fn(),
@@ -133,6 +134,21 @@ describe("Extension entrypoint", () => {
     });
 
     expect(registerFuzzyFinder).toHaveBeenCalledTimes(expectedCommands.length);
+    expect(registerAndSubscribeCmd).toHaveBeenCalledWith(
+      "code-telescope.auxiliaryTerminal.showFromMain",
+      expect.any(Function),
+      context,
+    );
+    expect(registerAndSubscribeCmd).toHaveBeenCalledWith(
+      "code-telescope.auxiliaryTerminal.show",
+      expect.any(Function),
+      context,
+    );
+    expect(registerAndSubscribeCmd).toHaveBeenCalledWith(
+      "code-telescope.auxiliaryTerminal.returnToMain",
+      expect.any(Function),
+      context,
+    );
   });
 
   it("should dispose resources on deactivate", async () => {

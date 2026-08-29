@@ -6,6 +6,10 @@ import { PreContextManager } from "./core/common/pre-context";
 import "./core/decorators/loader";
 import { HarpoonProvider } from "./core/finders/harpoon.finder";
 import { Logger } from "./core/log";
+import {
+  AuxiliaryTerminalController,
+  registerAuxiliaryTerminalCommands,
+} from "./core/presentation/auxiliary-terminal.controller";
 import { FuzzyFinderPanelController, type ProviderStartOptions } from "./core/presentation/fuzzy-panel.controller";
 import { Globals } from "./globals";
 import { registerHarpoonCmds } from "./harpoon/commands";
@@ -17,6 +21,7 @@ import { registerFuzzyFinder } from "./utils/commands";
 import { getConfigurationSection } from "./utils/configuration";
 
 let customProviderLoader: CustomProviderLoader;
+let auxiliaryTerminalController: AuxiliaryTerminalController | undefined;
 
 /**
  * code-telescope activation entrypoint
@@ -41,6 +46,12 @@ export async function activate(ctx: vscode.ExtensionContext) {
   });
 
   Globals.EXTENSION_URI = ctx.extensionUri;
+
+  auxiliaryTerminalController = new AuxiliaryTerminalController({
+    ensureAuxiliaryWindow: () => FuzzyFinderPanelController.ensureAuxiliaryWindow(),
+    focusMainWindow: () => FuzzyFinderPanelController.focusMainWindow(),
+  });
+  registerAuxiliaryTerminalCommands(auxiliaryTerminalController, ctx);
 
   customProviderLoader = new CustomProviderLoader(ctx);
   await customProviderLoader.initialize();
@@ -111,6 +122,8 @@ export async function activate(ctx: vscode.ExtensionContext) {
 }
 
 export async function deactivate() {
+  auxiliaryTerminalController?.dispose();
+  auxiliaryTerminalController = undefined;
   await FuzzyFinderPanelController.instance?.dispose();
   customProviderLoader.dispose();
   await TelemetryService.instance.dispose();

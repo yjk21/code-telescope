@@ -26,7 +26,9 @@ vi.mock("vscode", () => ({
       constructor(base: string, pattern: string) {}
     },
   ),
-  ViewColumn: {},
+  ViewColumn: {
+    Active: 1,
+  },
   Range: vi.fn(
     class {
       constructor(start: any, end: any) {
@@ -46,7 +48,11 @@ vi.mock("vscode", () => ({
     showInformationMessage: vi.fn(),
     showWarningMessage: vi.fn(),
     activeTextEditor: undefined,
+    activeTerminal: undefined,
     onDidChangeActiveTextEditor: vi.fn(),
+    createTerminal: vi.fn(),
+    onDidCloseTerminal: vi.fn(() => ({ dispose: vi.fn() })),
+    onDidChangeActiveTerminal: vi.fn(() => ({ dispose: vi.fn() })),
   },
   env: {
     appRoot: "/app",

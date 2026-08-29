@@ -129,6 +129,18 @@
                 "title": "Code Telescope: Resume Last Finder"
             },
             {
+                "command": "code-telescope.auxiliaryTerminal.showFromMain",
+                "title": "Code Telescope: Show Auxiliary Terminal from Main Window"
+            },
+            {
+                "command": "code-telescope.auxiliaryTerminal.show",
+                "title": "Code Telescope: Show Auxiliary Terminal"
+            },
+            {
+                "command": "code-telescope.auxiliaryTerminal.returnToMain",
+                "title": "Code Telescope: Return to Main Window"
+            },
+            {
                 "command": "code-telescope.fuzzy.fontFamily",
                 "title": "Code Telescope: Workspace Fonts"
             },
@@ -582,6 +594,12 @@
                     "default": "editor",
                     "description": "Where the Code Telescope panel is presented.",
                     "order": 21
+                },
+                "codeTelescope.layout.auxiliaryWindowFullscreen": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Enter fullscreen when a Code Telescope auxiliary window is first created. On macOS this uses a separate fullscreen Space.",
+                    "order": 21.5
                 },
                 "codeTelescope.layout.ivyHeightPct": {
                     "type": "number",
