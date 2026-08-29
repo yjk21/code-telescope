@@ -21,7 +21,9 @@ export class RipgrepFileFinder {
     const excludes = [...excludePatterns, ...DEFAULT_EXCLUDE_PATTERNS];
     for (const pattern of excludes) args.push("--glob", `!${pattern}`);
     if (!excludeHidden) args.push("--hidden");
-    args.push("--no-ignore", "--", rootPath);
+    // Keep ripgrep's default ignore handling so .gitignore, .ignore,
+    // .rgignore, parent rules, and global Git excludes are respected.
+    args.push("--", rootPath);
 
     for await (const rawChunk of RipgrepLineStreamer.stream({
       rgPath: RipgrepAvailability.rgPath,

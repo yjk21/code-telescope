@@ -5,7 +5,7 @@ export interface WsFileFinderConfig {
   maxResults: number;
   maxFileSize: number;
   asRelativePath: boolean;
-  textDisplay: "relative" | "absolte" | "filename-only";
+  textDisplay: "relative" | "absolute" | "filename-only";
 }
 
 export interface WsTextFinderConfig {

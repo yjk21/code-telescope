@@ -24,6 +24,7 @@ describe("AuxiliaryTerminalController", () => {
     closeTerminal = undefined;
     terminal = {
       show: vi.fn(),
+      dispose: vi.fn(),
     } as unknown as vscode.Terminal;
     host = {
       ensureAuxiliaryWindow: vi.fn().mockResolvedValue(undefined),
@@ -105,6 +106,15 @@ describe("AuxiliaryTerminalController", () => {
     expect(host.ensureAuxiliaryWindow).toHaveBeenCalledOnce();
     expect(vscode.window.createTerminal).toHaveBeenCalledOnce();
     expect(terminal.show).toHaveBeenCalledWith(false);
+  });
+
+  it("disposes its owned terminal when the extension shuts down", () => {
+    const controller = new AuxiliaryTerminalController(host);
+    controller.showTerminal();
+
+    controller.dispose();
+
+    expect(terminal.dispose).toHaveBeenCalledOnce();
   });
 
   it("registers both switching commands", async () => {

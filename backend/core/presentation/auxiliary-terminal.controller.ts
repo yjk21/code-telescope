@@ -33,7 +33,7 @@ export class AuxiliaryTerminalController implements vscode.Disposable {
   /** Focuses the owned auxiliary window before switching it to the terminal. */
   async showFromMain(): Promise<void> {
     await this.host.ensureAuxiliaryWindow();
-    await this.showTerminal();
+    this.showTerminal();
   }
 
   showTerminal(): void {
@@ -62,6 +62,7 @@ export class AuxiliaryTerminalController implements vscode.Disposable {
 
   dispose(): void {
     this.closeTerminalSubscription.dispose();
+    this.terminal?.dispose();
     this.terminal = undefined;
   }
 }

@@ -171,6 +171,7 @@ Preview highlighting is powered by Shiki/TextMate grammars. In some languages/th
 |---|---|---|
 | `codeTelescope.layout.mode` | `classic` | `classic` or `ivy` |
 | `codeTelescope.layout.presentation` | `editor` | Open in the active editor or a reusable auxiliary window |
+| `codeTelescope.layout.auxiliaryWindowFullscreen` | `false` | Enter fullscreen when creating the auxiliary window |
 | `codeTelescope.layout.ivyHeightPct` | `75` | Height % for ivy layout |
 | `codeTelescope.layout.leftSideWidthPct` | `50` | Left panel width % |
 | `codeTelescope.layout.rightSideWidthPct` | `50` | Right panel width % |
@@ -202,6 +203,8 @@ Preview highlighting is powered by Shiki/TextMate grammars. In some languages/th
 | `codeTelescope.wsFileFinder.maxFileSize` | `150` | Max file size (KB) |
 | `codeTelescope.wsFileFinder.maxResults` | `2000` | Max results |
 | `codeTelescope.wsFileFinder.textDisplay` | `relative` | File path display in file and text search results: `relative`, `absolute`, or `filename-only` |
+
+When ripgrep is available, file discovery retains ripgrep's normal ignore handling, including `.gitignore`, `.ignore`, `.rgignore`, parent ignore files, and global Git excludes.
 
 ### Workspace Text Search
 

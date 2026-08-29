@@ -213,10 +213,6 @@ export class FuzzyFinderPanelController {
     return this.wvPanel.webview;
   }
 
-  public get webviewPanel() {
-    return this.wvPanel;
-  }
-
   /**
    * Sets up event listeners for messages sent from the Webview UI.
    */

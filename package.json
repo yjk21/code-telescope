@@ -598,7 +598,7 @@
                 "codeTelescope.layout.auxiliaryWindowFullscreen": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Enter fullscreen when a Code Telescope auxiliary window is first created. On macOS this uses a separate fullscreen Space.",
+                    "description": "Enter fullscreen when a Code Telescope auxiliary window is first created. On macOS, window.nativeFullScreen controls whether this uses a separate Space.",
                     "order": 21.5
                 },
                 "codeTelescope.layout.ivyHeightPct": {
