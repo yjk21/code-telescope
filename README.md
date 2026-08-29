@@ -172,6 +172,7 @@ Preview highlighting is powered by Shiki/TextMate grammars. In some languages/th
 | `codeTelescope.layout.mode` | `classic` | `classic` or `ivy` |
 | `codeTelescope.layout.presentation` | `editor` | Open in the active editor or a reusable auxiliary window |
 | `codeTelescope.layout.auxiliaryWindowFullscreen` | `false` | Enter fullscreen when creating the auxiliary window |
+| `codeTelescope.auxiliaryTerminal.onCreateCommand` | empty | Command sent once when creating an auxiliary terminal; supports `${cwd}` and `${cwdBasename}` |
 | `codeTelescope.layout.ivyHeightPct` | `75` | Height % for ivy layout |
 | `codeTelescope.layout.leftSideWidthPct` | `50` | Left panel width % |
 | `codeTelescope.layout.rightSideWidthPct` | `50` | Right panel width % |

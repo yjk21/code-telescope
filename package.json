@@ -601,6 +601,12 @@
                     "description": "Enter fullscreen when a Code Telescope auxiliary window is first created. On macOS, window.nativeFullScreen controls whether this uses a separate Space.",
                     "order": 21.5
                 },
+                "codeTelescope.auxiliaryTerminal.onCreateCommand": {
+                    "type": "string",
+                    "default": "",
+                    "markdownDescription": "Command sent to a newly created auxiliary terminal. Supports `${cwd}` and `${cwdBasename}` placeholders; substituted values are shell-quoted.",
+                    "order": 21.75
+                },
                 "codeTelescope.layout.ivyHeightPct": {
                     "type": "number",
                     "default": 75,
